@@ -271,6 +271,63 @@
             color: #667eea;
             font-weight: 600;
         }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.88em;
+        }
+
+        .data-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.82em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table td {
+            padding: 9px 12px;
+            border-bottom: 1px solid #e0e0e0;
+            color: #555;
+            vertical-align: top;
+        }
+
+        .data-table tr:nth-child(even) td {
+            background: #f8f9fa;
+        }
+
+        .data-table tr:hover td {
+            background: #f0f0ff;
+        }
+
+        .data-table td.missing-warn {
+            color: #f5576c;
+            font-weight: 600;
+        }
+
+        .data-table td.missing-ok {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .data-table td.scte {
+            font-size: 0.8em;
+            color: #888;
+            word-break: break-all;
+        }
+
+        .btn-export {
+            width: auto;
+            padding: 10px 22px;
+            font-size: 0.92em;
+            display: inline-block;
+            margin-top: 18px;
+        }
     </style>
 </head>
 
@@ -482,40 +539,83 @@
                         <h2>Discontinuities</h2>
                         <div class="badge">${discontinuityCounter} discontinuity found</div>
                         ${totalMissing > 0 ? `<div class="badge warning">${totalMissing} missing chunks</div>` : ''}
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Time</th>
+                                    <th>ISO</th>
+                                    <th>Chunk Before</th>
+                                    <th>Chunk After</th>
+                                    <th>Missing Chunks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${discontinuities.map(disc => `
+                                <tr>
+                                    <td>${disc.number}</td>
+                                    <td>${disc.time.toLocaleString()}</td>
+                                    <td style="font-size:0.85em;color:#888">${disc.time.toISOString()}</td>
+                                    <td>${disc.chunkBefore !== null ? disc.chunkBefore : '—'}</td>
+                                    <td>${disc.chunkAfter !== null ? disc.chunkAfter : '—'}</td>
+                                    <td class="${disc.missingChunks === null ? '' : disc.missingChunks > 0 ? 'missing-warn' : 'missing-ok'}">${disc.missingChunks !== null ? disc.missingChunks : '?'}</td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
                 `;
-                discontinuities.forEach(disc => {
-                    html += `
-                        <div class="item">
-                            <div class="item-title">⚡ Discontinuity #${disc.number}</div>
-                            <div class="item-detail">🕐 Time: ${disc.time.toLocaleString()}</div>
-                            <div class="item-detail">📅 ISO: ${disc.time.toISOString()}</div>
-                            ${disc.chunkBefore !== null ? `<div class="item-detail">📦 Chunk before: #${disc.chunkBefore}</div>` : ''}
-                            ${disc.chunkAfter !== null ? `<div class="item-detail">📦 Chunk after: #${disc.chunkAfter}</div>` : ''}
-                            ${disc.missingChunks !== null ? `<div class="item-detail" style="color: ${disc.missingChunks > 0 ? '#f5576c' : '#10b981'}; font-weight: 600;">⚠️ Missing chunks: ${disc.missingChunks}</div>` : '<div class="item-detail" style="color: #999;">ℹ️ Unable to determine chunk numbers</div>'}
-                        </div>
-                    `;
-                });
-                html += `</div>`;
             }
 
             if (ads.length > 0) {
+                const adPerHour = computeAdDurationPerHour(ads);
                 html += `
                     <div class="section-card">
                         <h2>Ads Information</h2>
                         <div class="badge">${adCounter} ad break${adCounter > 1 ? 's' : ''}</div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Start</th>
+                                    <th>End</th>
+                                    <th>Duration (s)</th>
+                                    <th>SCTE-35</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${ads.map((ad, i) => `
+                                <tr>
+                                    <td>${i + 1}</td>
+                                    <td>${ad.start.toLocaleString()}</td>
+                                    <td>${ad.end.toLocaleString()}</td>
+                                    <td>${ad.duration}</td>
+                                    <td class="scte">${ad.info}</td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="section-card">
+                        <h2>Ad Duration per Hour</h2>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Hour</th>
+                                    <th>Total Ad Duration (s)</th>
+                                    <th>Total Ad Duration (mm:ss)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${Object.entries(adPerHour).map(([h, d]) => `
+                                <tr>
+                                    <td>${h}</td>
+                                    <td>${d.toFixed(2)}</td>
+                                    <td>${Math.floor(d / 60)}m ${Math.floor(d % 60).toString().padStart(2, '0')}s</td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
                 `;
-                ads.forEach((ad, index) => {
-                    html += `
-                        <div class="item">
-                            <div class="item-title">📺 Ad Break #${index + 1}</div>
-                            <div class="item-detail">▶️ Start: ${ad.start.toLocaleString()}</div>
-                            <div class="item-detail">⏱️ Duration: ${ad.duration} seconds</div>
-                            <div class="item-detail">⏹️ End: ${ad.end.toLocaleString()}</div>
-                            <div class="item-detail" style="margin-top: 10px; font-size: 0.85em; color: #777;">ℹ️ ${ad.info}</div>
-                        </div>
-                    `;
-                });
-                html += `</div>`;
+                _exportData = { discontinuities, ads, adPerHour };
             }
 
             if (!startTimeStr) {
@@ -526,6 +626,11 @@
                 html += '<div class="section-card"><p class="empty-state">✨ No discontinuities or ads found in this playlist.</p></div>';
             }
 
+            if (discontinuities.length > 0 || ads.length > 0) {
+                if (!_exportData) _exportData = { discontinuities, ads, adPerHour: {} };
+                html += `<div style="text-align:right"><button class="btn-export" onclick="exportResults()">📥 Exporter CSV</button></div>`;
+            }
+
             resultsContainer.innerHTML = html;
         }
 
@@ -533,6 +638,72 @@
             const startTime = new Date(startTimeStr);
             const currentTime = new Date(startTime.getTime() + duration * 1000);
             return currentTime;
+        }
+
+        let _exportData = null;
+
+        function computeAdDurationPerHour(ads) {
+            const buckets = {};
+            ads.forEach(ad => {
+                const startMs = ad.start.getTime();
+                const endMs = startMs + ad.duration * 1000;
+                const firstHour = Math.floor(startMs / 3600000) * 3600000;
+                for (let h = firstHour; h < endMs; h += 3600000) {
+                    const overlapStart = Math.max(startMs, h);
+                    const overlapEnd = Math.min(endMs, h + 3600000);
+                    const secs = (overlapEnd - overlapStart) / 1000;
+                    if (secs > 0) {
+                        const label = new Date(h).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                            + ' – ' + new Date(h + 3600000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        buckets[label] = (buckets[label] || 0) + secs;
+                    }
+                }
+            });
+            return buckets;
+        }
+
+        function exportResults() {
+            if (!_exportData) return;
+            const { discontinuities, ads, adPerHour } = _exportData;
+            let csv = '';
+
+            if (discontinuities && discontinuities.length > 0) {
+                csv += 'DISCONTINUITIES\r\n';
+                csv += '#,Time,ISO,Chunk Before,Chunk After,Missing Chunks\r\n';
+                discontinuities.forEach(d => {
+                    csv += `${d.number},"${d.time.toLocaleString()}","${d.time.toISOString()}",`
+                        + `${d.chunkBefore ?? ''},${d.chunkAfter ?? ''},${d.missingChunks ?? ''}\r\n`;
+                });
+                csv += '\r\n';
+            }
+
+            if (ads && ads.length > 0) {
+                csv += 'ADS\r\n';
+                csv += '#,Start,End,Duration (s),SCTE-35\r\n';
+                ads.forEach((ad, i) => {
+                    csv += `${i + 1},"${ad.start.toLocaleString()}","${ad.end.toLocaleString()}",`
+                        + `${ad.duration},"${ad.info}"\r\n`;
+                });
+                csv += '\r\n';
+
+                if (adPerHour && Object.keys(adPerHour).length > 0) {
+                    csv += 'AD DURATION PER HOUR\r\n';
+                    csv += 'Hour,Duration (s)\r\n';
+                    Object.entries(adPerHour).forEach(([h, d]) => {
+                        csv += `"${h}",${d.toFixed(2)}\r\n`;
+                    });
+                }
+            }
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'playlist_analysis.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
         }
     </script>
 
