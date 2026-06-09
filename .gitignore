@@ -1,2 +1,6 @@
 ffmpeg.exe
+ffprobe.exe
 *.mp4
+*.ts
+ts_bitrate_analyzer_results/
+fichiers_à_tester/

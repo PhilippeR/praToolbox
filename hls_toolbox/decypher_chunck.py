@@ -57,13 +57,13 @@ def decrypt_hls_chunk(chunk_url, key_url, output_path):
 # Example usage
 if __name__ == "__main__":
     # URL of the encrypted chunk
-    chunk_url = "https://example.com/encrypted_chunk.ts"
+    chunk_url = "https://live-ssai-p.ftven.fr/ZXhwPTE3Nzg2OTk1NTl+YWNsPSUyZip+aG1hYz0wYWVkY2QyOGExZmMwMzkzZmMwYzFlODVlMjVhMThlMWZkZTdkNWEyNjNjN2U0MTI2ZjJmMTU2ZTNkYmU1ZmU0/out/v1/41715168bc484ad3a44f91d2c4e929b8/index_8_0_9495089.aac?m=1778676668"
     
     # URL of the AES key
-    key_url = "https://example.com/keyfile.key"
+    key_url = "https://live-ssai-p.ftven.fr/ZXhwPTE3Nzg2OTg5NjZ+YWNsPSUyZip+aG1hYz03YWMwNjIyMTU2NGE3ZWFlNTJkNjYyNjlmNDYxNDkzNDQ3ZDRhNWNmYTM5ZjAwNjZkNjY0MGE2YTg1ZDFkNTAw/v1/key/France5-prod-hls-1/f699ade3-96a0-4277-a810-33efe88ef77c"
     
     # Output path for the decrypted chunk
-    output_path = "chunk_decrypted.ts"
+    output_path = r"c:\temp\chunk_decrypted.ts"
     
     # Decrypt the chunk
     decrypt_hls_chunk(chunk_url, key_url, output_path)
